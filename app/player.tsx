@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import * as Haptics from "expo-haptics";
 import type { RadioStation } from "@/types/radio";
-import { useBufferedAudioPlayer } from "@/hooks/use-buffered-audio-player";
+import { useEnhancedAudioPlayer } from "@/hooks/use-enhanced-audio-player";
 import { 
   isFavoriteWithCategory, 
   addFavoriteWithCategory, 
@@ -26,8 +26,8 @@ export default function PlayerScreen() {
   const [isFav, setIsFav] = useState(false);
   const [showCategorySelector, setShowCategorySelector] = useState(false);
   
-  // 音频播放器（带缓冲和欢迎语）
-  const audioPlayer = useBufferedAudioPlayer(station);
+  // 音频播放器（增强版，支持更多流媒体格式）
+  const audioPlayer = useEnhancedAudioPlayer(station);
   
   // 实时字幕（使用真实ASR）
   const subtitle = useRealtimeASR(

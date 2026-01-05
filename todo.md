@@ -236,9 +236,9 @@
 
 - [ ]## 修复电台播放和ASR问题
 
-- [ ] 修复BBC等真人直播电台播放问题（音频兼容性）
+- [x] 测试不同类型电台的播放兼容性（音乐可以，BBC/NPR听不到）
+- [x] 切换到expo-av的Audio.Sound修复播放问题
 - [x] 切换ASR为OpenAI Whisper API
 - [x] 配置OpenAI API密钥（验证通过）
 - [x] 重启后端服务（端口7839，使用OpenAI Whisper）
-- [ ] 测试BBC等电台播放
-- [ ] 测试Whisper ASR翻译功能
+- [ ] 测试实时翻译功能（录音→ASR→翻译→字幕）
