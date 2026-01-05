@@ -97,7 +97,8 @@ export default function PlayerScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    router.back();
+    // 返回首页
+    router.push("/(tabs)");
   };
 
   if (!station) {
@@ -120,14 +121,19 @@ export default function PlayerScreen() {
             <Pressable
               onPress={handleBack}
               style={({ pressed }) => [{ 
-                opacity: pressed ? 0.7 : 1,
-                transform: [{ scale: pressed ? 0.95 : 1 }]
+                opacity: pressed ? 0.9 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+                backgroundColor: "rgba(42, 45, 66, 0.6)",
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                borderRadius: 100,
+                borderWidth: 2,
+                borderColor: "rgba(255, 255, 255, 0.2)",
               }]}
-              className="bg-surface px-4 py-2 rounded-full border border-border"
             >
-              <View className="flex-row items-center">
-                <Text className="text-xl mr-2">←</Text>
-                <Text className="text-foreground text-base font-semibold">返回</Text>
+              <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <Text style={{ fontSize: 20, marginRight: 8, color: "#ECEDEE" }}>←</Text>
+                <Text style={{ color: "#ECEDEE", fontSize: 16, fontWeight: "bold" }}>首页</Text>
               </View>
             </Pressable>
             
