@@ -9,7 +9,13 @@ import { ScreenContainer } from "@/components/screen-container";
 import * as Haptics from "expo-haptics";
 import type { RadioStation } from "@/types/radio";
 import { useBufferedAudioPlayer } from "@/hooks/use-buffered-audio-player";
-import { toggleFavorite, isFavorite } from "@/lib/favorites";
+import { 
+  isFavoriteWithCategory, 
+  addFavoriteWithCategory, 
+  removeFavoriteWithCategory,
+  getFavoriteCategory 
+} from "@/lib/favorites-with-category";
+import { CategorySelector } from "@/components/category-selector";
 import { useRealtimeSubtitle } from "@/hooks/use-realtime-subtitle";
 import { SubtitleDisplay } from "@/components/subtitle-display";
 
@@ -18,6 +24,7 @@ export default function PlayerScreen() {
   const params = useLocalSearchParams();
   const [station, setStation] = useState<RadioStation | null>(null);
   const [isFav, setIsFav] = useState(false);
+  const [showCategorySelector, setShowCategorySelector] = useState(false);
   
   // 音频播放器（带缓冲和欢迎语）
   const audioPlayer = useBufferedAudioPlayer(station);
@@ -35,7 +42,7 @@ export default function PlayerScreen() {
         setStation(stationData);
         
         // 检查是否已收藏
-        isFavorite(stationData.stationuuid).then(setIsFav);
+        isFavoriteWithCategory(stationData.stationuuid).then(setIsFav);
       } catch (error) {
         console.error("Error parsing station data:", error);
       }
@@ -56,8 +63,34 @@ export default function PlayerScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
     
-    const newIsFav = await toggleFavorite(station);
-    setIsFav(newIsFav);
+    if (isFav) {
+      // 已收藏，直接移除
+      await removeFavoriteWithCategory(station.stationuuid);
+      setIsFav(false);
+    } else {
+      // 未收藏，显示分类选择器
+      setShowCategorySelector(true);
+    }
+  };
+  
+  const handleCategorySelect = async (categoryId: string) => {
+    if (!station) return;
+    
+    try {
+      await addFavoriteWithCategory(station, categoryId);
+      setIsFav(true);
+      setShowCategorySelector(false);
+      
+      if (Platform.OS !== "web") {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+    } catch (error) {
+      console.error("Error adding favorite:", error);
+    }
+  };
+  
+  const handleCategoryCancel = () => {
+    setShowCategorySelector(false);
   };
 
   const handleBack = () => {
@@ -190,6 +223,13 @@ export default function PlayerScreen() {
           </View>
         </View>
       </ScrollView>
+      
+      {/* 分类选择器 */}
+      <CategorySelector
+        visible={showCategorySelector}
+        onSelect={handleCategorySelect}
+        onCancel={handleCategoryCancel}
+      />
     </ScreenContainer>
   );
 }
