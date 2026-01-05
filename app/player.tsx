@@ -8,7 +8,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import * as Haptics from "expo-haptics";
 import type { RadioStation } from "@/types/radio";
-import { useAudioPlayerHook } from "@/hooks/use-audio-player";
+import { useBufferedAudioPlayer } from "@/hooks/use-buffered-audio-player";
 import { toggleFavorite, isFavorite } from "@/lib/favorites";
 
 export default function PlayerScreen() {
@@ -17,8 +17,8 @@ export default function PlayerScreen() {
   const [station, setStation] = useState<RadioStation | null>(null);
   const [isFav, setIsFav] = useState(false);
   
-  // 音频播放器
-  const audioPlayer = useAudioPlayerHook(station);
+  // 音频播放器（带缓冲和欢迎语）
+  const audioPlayer = useBufferedAudioPlayer(station);
 
   useEffect(() => {
     if (params.stationData && typeof params.stationData === "string") {
