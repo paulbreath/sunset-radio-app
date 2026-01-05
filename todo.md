@@ -245,6 +245,7 @@
 ## 修复BBC播放问题
 
 - [x] 添加HTTP headers支持BBC等电台
+- [x] 修复React无限循环错误（移除状态回调中的setState）
 - [ ] 测试BBC播放是否正常
 
 ## 修改架构：后端录制电台流+WebSocket实时字幕

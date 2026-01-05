@@ -70,23 +70,7 @@ export function useEnhancedAudioPlayer(station: RadioStation | null) {
             'Connection': 'keep-alive'
           }
         },
-        { shouldPlay: true, isLooping: false },
-        (status: any) => {
-          if (status.isLoaded) {
-            if (status.isPlaying) {
-              setIsPlaying(true);
-              setIsLoading(false);
-            } else {
-              setIsPlaying(false);
-            }
-            
-            if (status.error) {
-              console.error("Playback error:", status.error);
-              setError("播放失败，请重试");
-              setIsLoading(false);
-            }
-          }
-        }
+        { shouldPlay: true, isLooping: false }
       );
 
       soundRef.current = sound;
