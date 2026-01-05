@@ -5,16 +5,28 @@ import { StationCard } from "@/components/station-card";
 import { Toast } from "@/components/toast";
 import { getPopularStations, searchStations, POPULAR_COUNTRIES } from "@/lib/radio-api";
 import { getFavoriteIds } from "@/lib/favorites";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import type { RadioStation } from "@/types/radio";
 
 export default function HomeScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    categoryId?: string;
+    categoryName?: string;
+    tags?: string;
+    countryCode?: string;
+    countryName?: string;
+  }>();
+  
   const [stations, setStations] = useState<RadioStation[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<string | null>(params.countryCode || null);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(params.categoryName || null);
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    params.tags ? JSON.parse(params.tags) : []
+  );
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info"; visible: boolean }>({ 
     message: "", 
     type: "info", 
@@ -31,11 +43,21 @@ export default function HomeScreen() {
     setLoading(true);
     try {
       let result: RadioStation[];
-      if (selectedCountry) {
-        result = await searchStations({ country: selectedCountry }, 50);
+      
+      // 根据分类和国家筛选
+      if (selectedTags.length > 0 || selectedCountry) {
+        const filters: any = {};
+        if (selectedCountry) {
+          filters.country = selectedCountry;
+        }
+        if (selectedTags.length > 0) {
+          filters.tag = selectedTags[0]; // 使用第一个tag
+        }
+        result = await searchStations(filters, 50);
       } else {
         result = await getPopularStations(50);
       }
+      
       setStations(result);
     } catch (error) {
       console.error("Error loading stations:", error);
@@ -100,8 +122,29 @@ export default function HomeScreen() {
       <View className="flex-1">
         {/* 标题 */}
         <View className="px-6 pt-4 pb-2">
-          <Text className="text-3xl font-bold text-foreground">环球电台</Text>
-          <Text className="text-sm text-muted mt-1">发现全球30000+电台</Text>
+          <View className="flex-row items-center justify-between mb-1">
+            <Text className="text-3xl font-bold text-foreground">环球电台</Text>
+            <Pressable
+              onPress={() => router.push("/category-select")}
+              style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+              className="bg-primary px-4 py-2 rounded-full"
+            >
+              <Text className="text-background text-sm font-semibold">🎯 分类</Text>
+            </Pressable>
+          </View>
+          <View className="flex-row items-center gap-2">
+            <Text className="text-sm text-muted">发现全球30000+电台</Text>
+            {selectedCategory && (
+              <View className="bg-primary px-2 py-1 rounded">
+                <Text className="text-background text-xs font-medium">{selectedCategory}</Text>
+              </View>
+            )}
+            {params.countryName && (
+              <View className="bg-surface px-2 py-1 rounded border border-border">
+                <Text className="text-foreground text-xs font-medium">{params.countryName}</Text>
+              </View>
+            )}
+          </View>
         </View>
 
         {/* 搜索栏 */}
