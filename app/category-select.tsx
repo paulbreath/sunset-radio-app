@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { ScreenContainer } from "@/components/screen-container";
 import { RADIO_CATEGORIES, type RadioCategory } from "@/types/category";
+import { saveUserPreferences } from "@/lib/onboarding";
 
 export default function CategorySelectScreen() {
   const router = useRouter();
@@ -16,12 +17,15 @@ export default function CategorySelectScreen() {
     setSelectedCategory(category);
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!selectedCategory) return;
     
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
+    
+    // 保存用户选择的分类
+    await saveUserPreferences({ selectedCategory: selectedCategory.id });
     
     router.push({
       pathname: "/country-select",

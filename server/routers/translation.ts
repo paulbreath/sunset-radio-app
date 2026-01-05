@@ -10,7 +10,72 @@ import { publicProcedure, router } from "../_core/trpc";
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY || "sk-17759c635fee472a9f04b0a8a230bb84";
 const DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions";
 
+// OpenAI API配置（用于Whisper ASR）
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
+const OPENAI_WHISPER_URL = "https://api.openai.com/v1/audio/transcriptions";
+
 export const translationRouter = router({
+  /**
+   * 语音识别（Whisper ASR）
+   */
+  transcribe: publicProcedure
+    .input(
+      z.object({
+        audioBase64: z.string(), // Base64编码的音频数据
+        language: z.string().optional(), // 源语言，可选
+      })
+    )
+    .mutation(async ({ input }) => {
+      const { audioBase64, language } = input;
+
+      try {
+        if (!OPENAI_API_KEY) {
+          throw new Error("OpenAI API key not configured");
+        }
+
+        // 将Base64转换为Buffer
+        const audioBuffer = Buffer.from(audioBase64, "base64");
+
+        // 创建FormData
+        const formData = new FormData();
+        const audioBlob = new Blob([audioBuffer], { type: "audio/wav" });
+        formData.append("file", audioBlob, "audio.wav");
+        formData.append("model", "whisper-1");
+        if (language) {
+          formData.append("language", language);
+        }
+
+        // 调用OpenAI Whisper API
+        const response = await fetch(OPENAI_WHISPER_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${OPENAI_API_KEY}`,
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Whisper API error: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        const transcript = data.text;
+
+        return {
+          success: true,
+          transcript,
+          language: language || "auto",
+        };
+      } catch (error) {
+        console.error("Transcription error:", error);
+        return {
+          success: false,
+          transcript: "",
+          error: error instanceof Error ? error.message : "Unknown error",
+        };
+      }
+    }),
+
   /**
    * 翻译文本
    */

@@ -18,6 +18,8 @@ import type { EdgeInsets, Metrics, Rect } from "react-native-safe-area-context";
 
 import { trpc, createTRPCClient } from "@/lib/trpc";
 import { initManusRuntime, subscribeSafeAreaInsets } from "@/lib/_core/manus-runtime";
+import { hasCompletedOnboarding } from "@/lib/onboarding";
+import { useRouter, useSegments } from "expo-router";
 
 const DEFAULT_WEB_INSETS: EdgeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
@@ -25,6 +27,37 @@ const DEFAULT_WEB_FRAME: Rect = { x: 0, y: 0, width: 0, height: 0 };
 export const unstable_settings = {
   anchor: "(tabs)",
 };
+
+function NavigationWrapper({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const segments = useSegments();
+  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true);
+
+  useEffect(() => {
+    const checkOnboarding = async () => {
+      const completed = await hasCompletedOnboarding();
+      const inOnboarding = segments[0] === "onboarding" || segments[0] === "category-select" || segments[0] === "country-select";
+      
+      if (!completed && !inOnboarding) {
+        // 未完成引导，跳转到引导页面
+        router.replace("/onboarding");
+      } else if (completed && inOnboarding) {
+        // 已完成引导但在引导页面，跳转到首页
+        router.replace("/(tabs)");
+      }
+      
+      setIsCheckingOnboarding(false);
+    };
+
+    checkOnboarding();
+  }, [segments]);
+
+  if (isCheckingOnboarding) {
+    return null; // 或者显示加载指示器
+  }
+
+  return <>{children}</>;
+}
 
 export default function RootLayout() {
   const initialInsets = initialWindowMetrics?.insets ?? DEFAULT_WEB_INSETS;
@@ -84,10 +117,15 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           {/* Default to hiding native headers so raw route segments don't appear (e.g. "(tabs)", "products/[id]"). */}
           {/* If a screen needs the native header, explicitly enable it and set a human title via Stack.Screen options. */}
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="oauth/callback" />
-          </Stack>
+          <NavigationWrapper>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="onboarding" />
+              <Stack.Screen name="category-select" />
+              <Stack.Screen name="country-select" />
+              <Stack.Screen name="oauth/callback" />
+            </Stack>
+          </NavigationWrapper>
           <StatusBar style="auto" />
         </QueryClientProvider>
       </trpc.Provider>

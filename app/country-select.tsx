@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { ScreenContainer } from "@/components/screen-container";
 import { POPULAR_COUNTRIES_EXTENDED, type Country } from "@/types/category";
+import { saveUserPreferences, markOnboardingCompleted, getUserPreferences } from "@/lib/onboarding";
 
 export default function CountrySelectScreen() {
   const router = useRouter();
@@ -22,16 +23,28 @@ export default function CountrySelectScreen() {
     setSelectedCountry(country);
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (!selectedCountry) return;
     
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
     
-    // 返回首页并传递筛选参数
-    router.push({
-      pathname: "/",
+    // 获取已保存的分类偏好
+    const prefs = await getUserPreferences();
+    
+    // 保存完整的用户偏好
+    await saveUserPreferences({
+      selectedCategory: prefs?.selectedCategory || params.categoryId,
+      selectedCountry: selectedCountry.code,
+    });
+    
+    // 标记引导已完成
+    await markOnboardingCompleted();
+    
+    // 跳转到首页并传递筛选参数
+    router.replace({
+      pathname: "/(tabs)",
       params: {
         categoryId: params.categoryId,
         categoryName: params.categoryName,

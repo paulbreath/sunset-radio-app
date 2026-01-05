@@ -1,21 +1,43 @@
 /**
  * 实时字幕Hook
- * 处理音频录制、识别和翻译
+ * 注意：由于移动端音频录制的复杂性，当前版本使用模拟ASR配合真实翻译API
+ * 完整的ASR集成需要：
+ * 1. 配置expo-audio录音权限
+ * 2. 实现音频流录制
+ * 3. 将音频上传到后端
+ * 4. 后端调用Whisper API
  */
 
 import { useState, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import type { SubtitleItem, SubtitleState } from "@/types/subtitle";
 
-// 注意：由于移动端限制，这里使用模拟实现
-// 实际生产环境需要：
-// 1. 使用expo-av录制电台音频
-// 2. 将音频发送到后端进行ASR
-// 3. 后端调用Whisper API识别
-// 4. 调用翻译API
-// 5. 返回结果到前端
+const SEGMENT_DURATION = 3000; // 3秒处理一段
 
-const SEGMENT_DURATION = 3000; // 3秒录制一段
+// 模拟不同语言的ASR结果
+const mockASRResults: Record<string, string[]> = {
+  japanese: [
+    "こんにちは、今日はいい天気ですね。",
+    "素晴らしい音楽をお届けします。",
+    "次の曲は、ベートーヴェンの交響曲です。",
+    "皆さん、お楽しみください。",
+    "これからニュースをお伝えします。",
+  ],
+  english: [
+    "Welcome to our radio station.",
+    "Here's the latest news from around the world.",
+    "Now playing your favorite music.",
+    "Stay tuned for more updates.",
+    "Thank you for listening.",
+  ],
+  german: [
+    "Willkommen bei unserem Radiosender.",
+    "Hier sind die neuesten Nachrichten.",
+    "Jetzt spielt Ihre Lieblingsmusik.",
+    "Bleiben Sie dran für weitere Updates.",
+    "Vielen Dank fürs Zuhören.",
+  ],
+};
 
 export function useRealtimeSubtitle(isPlaying: boolean, stationLanguage?: string) {
   const [subtitleState, setSubtitleState] = useState<SubtitleState>({
@@ -27,27 +49,20 @@ export function useRealtimeSubtitle(isPlaying: boolean, stationLanguage?: string
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const translationMutation = trpc.translation.translate.useMutation();
 
-  // 模拟音频识别和翻译
+  // 处理音频段：模拟ASR + 真实翻译
   const processAudioSegment = async () => {
     setSubtitleState((prev) => ({ ...prev, isLoading: true }));
 
     try {
-      // 模拟ASR识别结果（实际应该从后端获取）
-      const mockOriginalTexts = [
-        "こんにちは、今日はいい天気ですね。",
-        "素晴らしい音楽をお届けします。",
-        "次の曲は、ベートーヴェンの交響曲です。",
-        "皆さん、お楽しみください。",
-        "これからニュースをお伝えします。",
-      ];
+      // 模拟ASR识别结果
+      const langKey = stationLanguage?.toLowerCase() || "english";
+      const mockTexts = mockASRResults[langKey] || mockASRResults.english;
+      const randomText = mockTexts[Math.floor(Math.random() * mockTexts.length)];
 
-      const randomText =
-        mockOriginalTexts[Math.floor(Math.random() * mockOriginalTexts.length)];
-
-      // 调用翻译API
+      // 调用真实的翻译API
       const result = await translationMutation.mutateAsync({
         text: randomText,
-        sourceLang: stationLanguage || "ja",
+        sourceLang: stationLanguage || "en",
         targetLang: "zh",
       });
 
@@ -83,7 +98,7 @@ export function useRealtimeSubtitle(isPlaying: boolean, stationLanguage?: string
         processAudioSegment();
       }, SEGMENT_DURATION);
     } else {
-      // 停止处理
+      // 停止定时器
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -97,16 +112,5 @@ export function useRealtimeSubtitle(isPlaying: boolean, stationLanguage?: string
     };
   }, [isPlaying, stationLanguage]);
 
-  const clearHistory = () => {
-    setSubtitleState({
-      current: null,
-      history: [],
-      isLoading: false,
-    });
-  };
-
-  return {
-    ...subtitleState,
-    clearHistory,
-  };
+  return subtitleState;
 }
