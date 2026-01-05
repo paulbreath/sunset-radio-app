@@ -16,7 +16,7 @@ import {
   getFavoriteCategory 
 } from "@/lib/favorites-with-category";
 import { CategorySelector } from "@/components/category-selector";
-import { useRealtimeSubtitle } from "@/hooks/use-realtime-subtitle";
+import { useRealtimeASR } from "@/hooks/use-realtime-asr";
 import { SubtitleDisplay } from "@/components/subtitle-display";
 
 export default function PlayerScreen() {
@@ -29,8 +29,8 @@ export default function PlayerScreen() {
   // 音频播放器（带缓冲和欢迎语）
   const audioPlayer = useBufferedAudioPlayer(station);
   
-  // 实时字幕
-  const subtitle = useRealtimeSubtitle(
+  // 实时字幕（使用真实ASR）
+  const subtitle = useRealtimeASR(
     audioPlayer.isPlaying,
     station?.language
   );
