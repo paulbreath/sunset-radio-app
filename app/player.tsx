@@ -144,27 +144,38 @@ export default function PlayerScreen() {
 
           {/* 电台信息 */}
           <View className="items-center mb-10">
-            <View className="w-40 h-40 bg-gradient-to-br from-primary to-secondary rounded-3xl items-center justify-center mb-6 shadow-2xl" style={{
+            <View className="w-48 h-48 rounded-3xl items-center justify-center mb-6" style={{
+              backgroundColor: "#FF6B35",
               shadowColor: "#FF6B35",
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: 0.4,
-              shadowRadius: 16,
-              elevation: 12,
+              shadowOffset: { width: 0, height: 12 },
+              shadowOpacity: 0.5,
+              shadowRadius: 24,
+              elevation: 16,
             }}>
-              <Text className="text-7xl">🌅</Text>
+              <View style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                borderRadius: 24,
+                backgroundColor: "#FF8C69",
+                opacity: 0.6,
+              }} />
+              <Text className="text-8xl" style={{ zIndex: 1 }}>🌅</Text>
             </View>
             
-            <Text className="text-3xl font-bold text-foreground text-center mb-3 px-4">
+            <Text className="text-2xl font-bold text-foreground text-center mb-3 px-4" numberOfLines={2}>
               {station.name}
             </Text>
             
             <View className="flex-row items-center gap-2">
-              <View className="bg-primary/10 px-3 py-1.5 rounded-full">
-                <Text className="text-sm font-semibold text-primary">🌍 {station.country || "未知"}</Text>
+              <View className="bg-primary px-3 py-1.5 rounded-full">
+                <Text className="text-xs font-bold text-white">🌍 {station.country || "Global"}</Text>
               </View>
               {station.language && (
                 <View className="bg-surface px-3 py-1.5 rounded-full border border-border">
-                  <Text className="text-sm font-medium text-muted">{station.language}</Text>
+                  <Text className="text-xs font-semibold text-muted">{station.language}</Text>
                 </View>
               )}
             </View>
@@ -176,29 +187,29 @@ export default function PlayerScreen() {
               onPress={handlePlayPause}
               style={({ pressed }) => [
                 {
-                  transform: [{ scale: pressed ? 0.92 : 1 }],
-                  opacity: pressed ? 0.85 : 1,
+                  transform: [{ scale: pressed ? 0.9 : 1 }],
+                  opacity: pressed ? 0.8 : 1,
                   shadowColor: "#FF6B35",
-                  shadowOffset: { width: 0, height: 8 },
-                  shadowOpacity: audioPlayer.isPlaying ? 0.6 : 0.3,
-                  shadowRadius: 20,
-                  elevation: 12,
+                  shadowOffset: { width: 0, height: 12 },
+                  shadowOpacity: audioPlayer.isPlaying ? 0.7 : 0.4,
+                  shadowRadius: 28,
+                  elevation: 16,
                 },
               ]}
             >
-              <View className="w-28 h-28 rounded-full items-center justify-center" style={{
+              <View className="w-32 h-32 rounded-full items-center justify-center" style={{
                 backgroundColor: "#FF6B35",
               }}>
-                <Text className="text-5xl">
+                <Text className="text-6xl">
                   {audioPlayer.isPlaying ? "⏸" : "▶️"}
                 </Text>
               </View>
             </Pressable>
             
-            <Text className="text-base font-medium mt-5" style={{
-              color: audioPlayer.isPlaying ? "#FF6B35" : "#B8B8D1"
+            <Text className="text-lg font-bold mt-6" style={{
+              color: audioPlayer.isPlaying ? "#FF6B35" : "#9ca3af"
             }}>
-              {audioPlayer.isLoading ? "🔄 加载中..." : audioPlayer.isPlaying ? "🎵 正在播放" : "🎶 点击播放"}
+              {audioPlayer.isLoading ? "Loading..." : audioPlayer.isPlaying ? "Playing" : "Tap to play"}
             </Text>
             
             {audioPlayer.error && (

@@ -123,9 +123,12 @@ export default function HomeScreen() {
         {/* 标题 */}
         <View className="px-6 pt-6 pb-4">
           <View className="flex-row items-center justify-between mb-2">
-            <View>
-              <Text className="text-4xl font-bold text-foreground">Sunset Radio</Text>
-              <Text className="text-sm text-muted mt-1">🌍 倾听来自世界各地的声音</Text>
+            <View className="flex-row items-center gap-3">
+              <Text className="text-5xl">🌅</Text>
+              <View>
+                <Text className="text-3xl font-bold text-foreground">Sunset Radio</Text>
+                <Text className="text-xs text-muted mt-0.5">Discover radio stations worldwide</Text>
+              </View>
             </View>
             <Pressable
               onPress={() => router.push("/category-select")}
@@ -156,12 +159,12 @@ export default function HomeScreen() {
 
         {/* 搜索栏 */}
         <View className="px-6 pb-4">
-          <View className="flex-row items-center bg-surface rounded-2xl px-5 border border-border">
-            <Text style={{ fontSize: 18, marginRight: 8 }}>🔍</Text>
+          <View className="flex-row items-center bg-surface rounded-3xl px-5 border border-border">
+            <Text style={{ fontSize: 18, marginRight: 10, color: "#9ca3af" }}>🔍</Text>
             <TextInput
               className="flex-1 text-foreground py-3.5"
-              placeholder="搜索电台名称..."
-              placeholderTextColor="#B8B8D1"
+              placeholder="Search stations, countries, or genres"
+              placeholderTextColor="#6b7280"
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}

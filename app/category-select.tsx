@@ -45,15 +45,15 @@ export default function CategorySelectScreen() {
       >
         {/* 标题 */}
         <View className="mb-10">
-          <Text className="text-5xl mb-4">🌅</Text>
+          <Text className="text-6xl mb-4">🌅</Text>
           <Text className="text-4xl font-bold text-foreground mb-3">
             Sunset Radio
           </Text>
-          <Text className="text-lg text-muted mb-2">
-            选择您感兴趣的内容
+          <Text className="text-xl font-semibold text-muted mb-2">
+            Choose your interests
           </Text>
           <Text className="text-sm text-muted">
-            🌍 探索来自世界各地的30000+电台
+            Explore 30000+ stations worldwide
           </Text>
         </View>
 
@@ -84,9 +84,9 @@ export default function CategorySelectScreen() {
                   }
                 `}
               >
-                <Text className="text-5xl mb-4">{category.icon}</Text>
+                <Text className="text-6xl mb-3">{category.icon}</Text>
                 <Text 
-                  className={`text-base font-bold ${
+                  className={`text-sm font-bold ${
                     isSelected ? "text-white" : "text-foreground"
                   }`}
                 >

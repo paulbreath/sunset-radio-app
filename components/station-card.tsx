@@ -31,15 +31,20 @@ export function StationCard({ station, onPress, isFavorite }: StationCardProps) 
         },
       ]}
     >
-      <View className="bg-surface rounded-2xl p-5 border border-border shadow-md">
+      <View className="bg-surface rounded-2xl p-5 border-2 border-border shadow-md">
         {/* 电台名称 */}
         <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-xl font-bold text-foreground flex-1" numberOfLines={1}>
+          <Text className="text-lg font-bold text-foreground flex-1" numberOfLines={1}>
             {station.name}
           </Text>
-          {isFavorite && (
-            <Text className="text-xl">❤️</Text>
-          )}
+          <View className="flex-row items-center gap-2">
+            {isFavorite && (
+              <Text className="text-lg">❤️</Text>
+            )}
+            <View className="w-8 h-8 bg-primary rounded-full items-center justify-center">
+              <Text style={{ fontSize: 14, color: "white" }}>▶️</Text>
+            </View>
+          </View>
         </View>
 
         {/* 国家和语言 */}
