@@ -60,9 +60,16 @@ export function useEnhancedAudioPlayer(station: RadioStation | null) {
       
       console.log("Playing radio:", station.name, streamUrl);
 
-      // 创建新的Sound对象
+      // 创建新的Sound对象，添加HTTP headers支持更多电台
       const { sound } = await Audio.Sound.createAsync(
-        { uri: streamUrl },
+        { 
+          uri: streamUrl,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15',
+            'Accept': '*/*',
+            'Connection': 'keep-alive'
+          }
+        },
         { shouldPlay: true, isLooping: false },
         (status: any) => {
           if (status.isLoaded) {
