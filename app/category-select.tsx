@@ -38,14 +38,32 @@ export default function CategorySelectScreen() {
   };
 
   return (
-    <ScreenContainer className="bg-background">
+    <View className="flex-1" style={{
+      backgroundColor: "#1a1a2e",
+    }}>
+      <View style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        height: 300,
+        backgroundColor: "rgba(255,107,53,0.08)",
+      }} />
       <ScrollView 
         className="flex-1"
-        contentContainerStyle={{ padding: 24, paddingBottom: 120 }}
+        contentContainerStyle={{ padding: 24, paddingTop: 60, paddingBottom: 140, alignItems: "center" }}
       >
         {/* 标题 */}
-        <View className="mb-10">
-          <Text className="text-6xl mb-4">🌅</Text>
+        <View className="items-center mb-12">
+          <View style={{
+            shadowColor: "#FF6B35",
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.4,
+            shadowRadius: 20,
+            elevation: 12,
+          }}>
+            <Text className="text-7xl mb-4">🌅</Text>
+          </View>
           <Text className="text-4xl font-bold text-foreground mb-3">
             Sunset Radio
           </Text>
@@ -67,26 +85,27 @@ export default function CategorySelectScreen() {
                 onPress={() => handleCategoryPress(category)}
                 style={({ pressed }) => [
                   {
-                    opacity: pressed ? 0.7 : 1,
-                    transform: [{ scale: pressed ? 0.97 : 1 }],
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
                     shadowColor: isSelected ? "#FF6B35" : "transparent",
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.3,
-                    shadowRadius: 8,
-                    elevation: isSelected ? 8 : 0,
+                    shadowOffset: { width: 0, height: 8 },
+                    shadowOpacity: isSelected ? 0.5 : 0,
+                    shadowRadius: isSelected ? 16 : 0,
+                    elevation: isSelected ? 12 : 0,
+                    width: "48%",
                   },
                 ]}
                 className={`
-                  w-[48%] p-6 rounded-2xl border-2
+                  p-8 rounded-3xl border-2 items-center justify-center
                   ${isSelected 
                     ? "bg-primary border-primary" 
                     : "bg-surface border-border"
                   }
                 `}
               >
-                <Text className="text-6xl mb-3">{category.icon}</Text>
+                <Text className="text-7xl mb-4">{category.icon}</Text>
                 <Text 
-                  className={`text-sm font-bold ${
+                  className={`text-base font-bold text-center ${
                     isSelected ? "text-white" : "text-foreground"
                   }`}
                 >
@@ -100,28 +119,30 @@ export default function CategorySelectScreen() {
 
       {/* 底部按钮 */}
       {selectedCategory && (
-        <View className="absolute bottom-0 left-0 right-0 p-6 bg-background border-t border-border">
+        <View className="absolute bottom-0 left-0 right-0 px-6 pb-8 pt-4" style={{
+          backgroundColor: "rgba(26,26,46,0.95)",
+        }}>
           <Pressable
             onPress={handleNext}
             style={({ pressed }) => [
               {
-                opacity: pressed ? 0.9 : 1,
+                opacity: pressed ? 0.85 : 1,
                 transform: [{ scale: pressed ? 0.97 : 1 }],
                 shadowColor: "#FF6B35",
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.4,
-                shadowRadius: 12,
-                elevation: 8,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.6,
+                shadowRadius: 20,
+                elevation: 16,
               },
             ]}
-            className="bg-primary py-4 rounded-full items-center"
+            className="bg-primary py-5 rounded-full items-center"
           >
             <Text className="text-white text-lg font-bold">
-              下一步：选择国家 →
+              Next: Choose Country →
             </Text>
           </Pressable>
         </View>
       )}
-    </ScreenContainer>
+    </View>
   );
 }
