@@ -8,7 +8,7 @@ import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
 import type { RadioStation } from "@/types/radio";
 import { getWelcomeMessage, getWelcomeAudioUri } from "@/lib/welcome-audio";
 
-const BUFFER_DELAY = 4000; // 4秒缓冲延迟
+const BUFFER_DELAY = 8000; // 8秒缓冲延迟（经测试优化）
 
 export function useBufferedAudioPlayer(station: RadioStation | null) {
   const [isPlaying, setIsPlaying] = useState(false);

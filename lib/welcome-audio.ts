@@ -6,16 +6,16 @@
 import { getLocales } from "expo-localization";
 import { Asset } from "expo-asset";
 
-// 欢迎语音频资源映射
+// 欢迎语音频资源映射（8秒版本）
 const WELCOME_AUDIO_FILES: Record<string, any> = {
-  zh: require("@/assets/audio/welcome-zh.wav"),
-  en: require("@/assets/audio/welcome-en.wav"),
+  zh: require("@/assets/audio/welcome-zh-long.wav"),
+  en: require("@/assets/audio/welcome-en-long.wav"),
 };
 
 // 欢迎语文本映射
 export const WELCOME_MESSAGES: Record<string, string> = {
-  zh: "欢迎收听 {station}，让我们一起倾听来自彼岸的声音",
-  en: "Welcome to {station}, let's listen to the voice from the other side",
+  zh: "欢迎收听 {station}，我们正在为您准备精彩的节目内容，让我们一起倾听来自世界各地的美妙声音",
+  en: "Welcome to {station}. We are preparing wonderful content for you. Let's listen to the beautiful voices from around the world together",
   ja: "{station}へようこそ、彼岸からの声を一緒に聴きましょう",
   ko: "{station}에 오신 것을 환영합니다. 저편에서 들려오는 목소리를 함께 들어봅시다",
   es: "Bienvenido a {station}, escuchemos juntos la voz del otro lado",
