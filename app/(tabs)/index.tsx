@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Text, View, TextInput, FlatList, ActivityIndicator, Platform, Pressable } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
 import { StationCard } from "@/components/station-card";
+import { Toast } from "@/components/toast";
 import { getPopularStations, searchStations, POPULAR_COUNTRIES } from "@/lib/radio-api";
 import { getFavoriteIds } from "@/lib/favorites";
 import { useRouter } from "expo-router";
@@ -14,6 +15,11 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info"; visible: boolean }>({ 
+    message: "", 
+    type: "info", 
+    visible: false 
+  });
 
   // 加载电台列表
   useEffect(() => {
@@ -33,6 +39,7 @@ export default function HomeScreen() {
       setStations(result);
     } catch (error) {
       console.error("Error loading stations:", error);
+      setToast({ message: "加载电台失败，请检查网络连接", type: "error", visible: true });
     } finally {
       setLoading(false);
     }
@@ -54,8 +61,12 @@ export default function HomeScreen() {
     try {
       const result = await searchStations({ name: searchQuery }, 50);
       setStations(result);
+      if (result.length === 0) {
+        setToast({ message: "没有找到相关电台", type: "info", visible: true });
+      }
     } catch (error) {
-      console.error("Error searching stations:", error);
+      console.error("Error searching:", error);
+      setToast({ message: "搜索失败，请重试", type: "error", visible: true });
     } finally {
       setLoading(false);
     }
@@ -80,6 +91,12 @@ export default function HomeScreen() {
 
   return (
     <ScreenContainer>
+      <Toast 
+        message={toast.message} 
+        type={toast.type} 
+        visible={toast.visible} 
+        onHide={() => setToast({ ...toast, visible: false })}
+      />
       <View className="flex-1">
         {/* 标题 */}
         <View className="px-6 pt-4 pb-2">
@@ -88,16 +105,42 @@ export default function HomeScreen() {
         </View>
 
         {/* 搜索栏 */}
-        <View className="px-6 py-3">
-          <TextInput
-            className="bg-surface border border-border rounded-full px-4 py-3 text-foreground"
-            placeholder="搜索电台名称..."
-            placeholderTextColor="#9BA1A6"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            onSubmitEditing={handleSearch}
-            returnKeyType="search"
-          />
+        <View className="px-6 pb-3">
+          <View className="flex-row items-center bg-surface rounded-xl px-4">
+            <TextInput
+              className="flex-1 text-foreground py-3"
+              placeholder="搜索电台名称..."
+              placeholderTextColor="#9BA1A6"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmitEditing={handleSearch}
+              returnKeyType="search"
+            />
+            {searchQuery.length > 0 && (
+              <Pressable
+                onPress={() => {
+                  setSearchQuery("");
+                  loadStations();
+                }}
+                style={({ pressed }) => ({
+                  opacity: pressed ? 0.6 : 1,
+                  padding: 8,
+                })}
+              >
+                <Text style={{ fontSize: 18, color: "#9BA1A6" }}>✕</Text>
+              </Pressable>
+            )}
+            <Pressable
+              onPress={handleSearch}
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.6 : 1,
+                padding: 8,
+                marginLeft: 4,
+              })}
+            >
+              <Text style={{ fontSize: 18 }}>🔍</Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* 国家快速筛选 */}
