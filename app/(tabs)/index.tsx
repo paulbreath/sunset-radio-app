@@ -124,7 +124,23 @@ export default function HomeScreen() {
         <View className="px-6 pt-6 pb-4">
           <View className="flex-row items-center justify-between mb-2">
             <View className="flex-row items-center gap-3">
-              <Text className="text-5xl">🌅</Text>
+              <View style={{
+                width: 56,
+                height: 56,
+                borderRadius: 12,
+                backgroundColor: "#FF6B35",
+                alignItems: "center",
+                justifyContent: "center",
+                borderWidth: 3,
+                borderColor: "white",
+                shadowColor: "#FF6B35",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.5,
+                shadowRadius: 12,
+                elevation: 8,
+              }}>
+                <Text style={{ fontSize: 32 }}>🌅</Text>
+              </View>
               <View>
                 <Text className="text-3xl font-bold text-foreground">Sunset Radio</Text>
                 <Text className="text-xs text-muted mt-0.5">Discover radio stations worldwide</Text>
@@ -133,12 +149,20 @@ export default function HomeScreen() {
             <Pressable
               onPress={() => router.push("/category-select")}
               style={({ pressed }) => [{ 
-                opacity: pressed ? 0.8 : 1,
-                transform: [{ scale: pressed ? 0.95 : 1 }]
+                opacity: pressed ? 0.9 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+                backgroundColor: "#FF6B35",
+                paddingHorizontal: 20,
+                paddingVertical: 10,
+                borderRadius: 100,
+                shadowColor: "#FF6B35",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.4,
+                shadowRadius: 12,
+                elevation: 6,
               }]}
-              className="bg-primary px-5 py-2.5 rounded-full shadow-lg"
             >
-              <Text className="text-white text-sm font-bold">🎯 分类</Text>
+              <Text style={{ color: "white", fontSize: 14, fontWeight: "bold" }}>🎯 分类</Text>
             </Pressable>
           </View>
           {(selectedCategory || params.countryName) && (

@@ -19,7 +19,7 @@ export default function OnboardingScreen() {
       setIsLoading(true);
       
       // 短暂延迟以显示欢迎信息
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
       
       // 跳转到分类选择
       router.replace("/category-select");

@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Text, View, Pressable, ScrollView, Platform } from "react-native";
+import { Text, View, Pressable, ScrollView, Platform, FlatList } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { ScreenContainer } from "@/components/screen-container";
 import { POPULAR_COUNTRIES_EXTENDED, type Country } from "@/types/category";
 import { saveUserPreferences, markOnboardingCompleted, getUserPreferences } from "@/lib/onboarding";
 
@@ -60,85 +59,189 @@ export default function CountrySelectScreen() {
   };
 
   return (
-    <ScreenContainer className="bg-background">
+    <View style={{ flex: 1, backgroundColor: "#1a1a2e" }}>
+      {/* 顶部橙色光晕背景 */}
+      <View style={{
+        position: "absolute",
+        top: -100,
+        left: "50%",
+        marginLeft: -200,
+        width: 400,
+        height: 400,
+        backgroundColor: "#FF6B35",
+        opacity: 0.15,
+        borderRadius: 200,
+      }} />
+
       <ScrollView 
-        className="flex-1"
-        contentContainerStyle={{ padding: 24, paddingBottom: 120 }}
+        contentContainerStyle={{ 
+          paddingHorizontal: 24,
+          paddingTop: 80,
+          paddingBottom: 160,
+        }}
       >
         {/* 返回按钮 */}
         <Pressable
           onPress={handleBack}
-          style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-          className="mb-4"
+          style={({ pressed }) => [{ 
+            opacity: pressed ? 0.6 : 1,
+            marginBottom: 32,
+          }]}
         >
-          <Text className="text-primary text-base">← 返回</Text>
+          <Text style={{ 
+            color: "#FF6B35", 
+            fontSize: 18,
+            fontWeight: "600",
+          }}>
+            ← 返回
+          </Text>
         </Pressable>
 
-        {/* 标题 */}
-        <View className="mb-8">
-          <Text className="text-3xl font-bold text-foreground mb-2">
-            选择国家或地区
+        {/* 顶部标题区域 */}
+        <View style={{ alignItems: "center", marginBottom: 48 }}>
+          {/* 日落图标 */}
+          <View style={{
+            width: 120,
+            height: 120,
+            borderRadius: 24,
+            backgroundColor: "#FF6B35",
+            alignItems: "center",
+            justifyContent: "center",
+            marginBottom: 24,
+            borderWidth: 4,
+            borderColor: "white",
+            shadowColor: "#FF6B35",
+            shadowOffset: { width: 0, height: 12 },
+            shadowOpacity: 0.8,
+            shadowRadius: 40,
+            elevation: 25,
+          }}>
+            <Text style={{ fontSize: 70 }}>🌅</Text>
+          </View>
+
+          <Text style={{
+            fontSize: 42,
+            fontWeight: "bold",
+            color: "white",
+            marginBottom: 12,
+            textAlign: "center",
+          }}>
+            Sunset Radio
           </Text>
-          <Text className="text-base text-muted">
+
+          <Text style={{
+            fontSize: 22,
+            color: "#9BA1A6",
+            marginBottom: 8,
+            textAlign: "center",
+          }}>
+            Choose your country
+          </Text>
+
+          <Text style={{
+            fontSize: 16,
+            color: "#687076",
+            textAlign: "center",
+          }}>
             已选择：{params.categoryName}
           </Text>
         </View>
 
-        {/* 国家网格 */}
-        <View className="flex-row flex-wrap gap-3">
-          {POPULAR_COUNTRIES_EXTENDED.map((country) => {
+        {/* 国家网格 - 2列布局 */}
+        <FlatList
+          data={POPULAR_COUNTRIES_EXTENDED}
+          numColumns={2}
+          scrollEnabled={false}
+          columnWrapperStyle={{
+            justifyContent: "space-between",
+            marginBottom: 16,
+          }}
+          keyExtractor={(item) => item.code}
+          renderItem={({ item: country }) => {
             const isSelected = selectedCountry?.code === country.code;
             return (
               <Pressable
-                key={country.code}
                 onPress={() => handleCountryPress(country)}
                 style={({ pressed }) => [
                   {
-                    opacity: pressed ? 0.7 : 1,
-                    transform: [{ scale: pressed ? 0.97 : 1 }],
+                    width: "48%",
+                    height: 120,
+                    borderRadius: 24,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: 2,
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.95 : 1 }],
+                  },
+                  isSelected ? {
+                    backgroundColor: "#FF6B35",
+                    borderColor: "#FF6B35",
+                    shadowColor: "#FF6B35",
+                    shadowOffset: { width: 0, height: 8 },
+                    shadowOpacity: 0.7,
+                    shadowRadius: 30,
+                    elevation: 20,
+                  } : {
+                    backgroundColor: "rgba(42, 45, 66, 0.6)",
+                    borderColor: "rgba(255, 255, 255, 0.2)",
                   },
                 ]}
-                className={`
-                  w-[31%] p-4 rounded-xl border-2
-                  ${isSelected 
-                    ? "bg-primary border-primary" 
-                    : "bg-surface border-border"
-                  }
-                `}
               >
-                <Text className="text-3xl mb-2 text-center">{country.flag}</Text>
-                <Text 
-                  className={`text-sm font-medium text-center ${
-                    isSelected ? "text-background" : "text-foreground"
-                  }`}
-                >
+                <Text style={{ fontSize: 50, marginBottom: 8 }}>
+                  {country.flag}
+                </Text>
+                <Text style={{
+                  fontSize: 16,
+                  fontWeight: "bold",
+                  color: "white",
+                  textAlign: "center",
+                }}>
                   {country.name}
                 </Text>
               </Pressable>
             );
-          })}
-        </View>
+          }}
+        />
       </ScrollView>
 
       {/* 底部按钮 */}
       {selectedCountry && (
-        <View className="absolute bottom-0 left-0 right-0 p-6 bg-background border-t border-border">
+        <View style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: 24,
+          backgroundColor: "transparent",
+        }}>
           <Pressable
             onPress={handleNext}
             style={({ pressed }) => [
               {
+                backgroundColor: "#FF6B35",
+                paddingVertical: 20,
+                borderRadius: 100,
+                alignItems: "center",
                 opacity: pressed ? 0.9 : 1,
                 transform: [{ scale: pressed ? 0.97 : 1 }],
+                shadowColor: "#FF6B35",
+                shadowOffset: { width: 0, height: 12 },
+                shadowOpacity: 0.7,
+                shadowRadius: 30,
+                elevation: 20,
               },
             ]}
-            className="bg-primary py-4 rounded-full items-center"
           >
-            <Text className="text-background text-lg font-semibold">
-              开始探索电台
+            <Text style={{
+              color: "white",
+              fontSize: 20,
+              fontWeight: "bold",
+            }}>
+              开始探索电台 →
             </Text>
           </Pressable>
         </View>
       )}
-    </ScreenContainer>
+    </View>
   );
 }
