@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Text, View, TextInput, FlatList, ActivityIndicator, Platform } from "react-native";
+import { Text, View, TextInput, FlatList, ActivityIndicator, Platform, Pressable } from "react-native";
 import { ScreenContainer } from "@/components/screen-container";
 import { StationCard } from "@/components/station-card";
 import { getPopularStations, searchStations, POPULAR_COUNTRIES } from "@/lib/radio-api";
@@ -108,24 +108,24 @@ export default function HomeScreen() {
             data={[{ code: null, name: "全部", flag: "🌍" }, ...POPULAR_COUNTRIES]}
             keyExtractor={(item) => item.code || "all"}
             renderItem={({ item }) => (
-              <View
-                style={{
+              <Pressable
+                onPress={() => {
+                  setSelectedCountry(item.code);
+                  setSearchQuery("");
+                }}
+                style={({ pressed }) => ({
                   marginRight: 8,
                   backgroundColor: selectedCountry === item.code ? "#0a7ea4" : "#1e2022",
                   paddingHorizontal: 16,
                   paddingVertical: 8,
                   borderRadius: 20,
-                  opacity: selectedCountry === item.code ? 1 : 0.8,
-                }}
-                onTouchEnd={() => {
-                  setSelectedCountry(item.code);
-                  setSearchQuery("");
-                }}
+                  opacity: pressed ? 0.6 : (selectedCountry === item.code ? 1 : 0.8),
+                })}
               >
                 <Text style={{ color: "white", fontSize: 14 }}>
                   {item.flag} {item.name}
                 </Text>
-              </View>
+              </Pressable>
             )}
           />
         </View>

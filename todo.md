@@ -53,3 +53,7 @@
 - [x] 配置app.config.ts
 - [ ] 构建APK
 - [ ] 测试APK安装和运行
+
+## 紧急Bug修复
+
+- [x] 修复主屏幕无限循环更新错误（Maximum update depth exceeded）
