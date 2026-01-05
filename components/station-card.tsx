@@ -26,33 +26,35 @@ export function StationCard({ station, onPress, isFavorite }: StationCardProps) 
       onPress={handlePress}
       style={({ pressed }) => [
         {
-          opacity: pressed ? 0.7 : 1,
+          opacity: pressed ? 0.9 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
       ]}
     >
-      <View className="bg-surface rounded-2xl p-4 border border-border">
+      <View className="bg-surface rounded-2xl p-5 border border-border shadow-md">
         {/* 电台名称 */}
-        <View className="flex-row items-center justify-between mb-2">
-          <Text className="text-lg font-semibold text-foreground flex-1" numberOfLines={1}>
-            📻 {station.name}
+        <View className="flex-row items-center justify-between mb-3">
+          <Text className="text-xl font-bold text-foreground flex-1" numberOfLines={1}>
+            {station.name}
           </Text>
           {isFavorite && (
-            <Text className="text-lg">❤️</Text>
+            <Text className="text-xl">❤️</Text>
           )}
         </View>
 
         {/* 国家和语言 */}
-        <View className="flex-row items-center gap-2 mb-2">
-          <Text className="text-sm text-muted">
-            🌍 {station.country || "未知"}
-          </Text>
+        <View className="flex-row items-center gap-2 mb-3">
+          <View className="bg-primary/10 px-2.5 py-1 rounded-full">
+            <Text className="text-xs font-semibold text-primary">
+              🌍 {station.country || "未知"}
+            </Text>
+          </View>
           {station.language && (
-            <>
-              <Text className="text-sm text-muted">|</Text>
-              <Text className="text-sm text-muted">
+            <View className="bg-surface px-2.5 py-1 rounded-full border border-border">
+              <Text className="text-xs font-medium text-muted">
                 {station.language}
               </Text>
-            </>
+            </View>
           )}
         </View>
 

@@ -44,12 +44,16 @@ export default function CategorySelectScreen() {
         contentContainerStyle={{ padding: 24, paddingBottom: 120 }}
       >
         {/* 标题 */}
-        <View className="mb-8">
-          <Text className="text-3xl font-bold text-foreground mb-2">
+        <View className="mb-10">
+          <Text className="text-5xl mb-4">🌅</Text>
+          <Text className="text-4xl font-bold text-foreground mb-3">
+            Sunset Radio
+          </Text>
+          <Text className="text-lg text-muted mb-2">
             选择您感兴趣的内容
           </Text>
-          <Text className="text-base text-muted">
-            选择一个分类，开始探索全球电台
+          <Text className="text-sm text-muted">
+            🌍 探索来自世界各地的30000+电台
           </Text>
         </View>
 
@@ -65,6 +69,11 @@ export default function CategorySelectScreen() {
                   {
                     opacity: pressed ? 0.7 : 1,
                     transform: [{ scale: pressed ? 0.97 : 1 }],
+                    shadowColor: isSelected ? "#FF6B35" : "transparent",
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.3,
+                    shadowRadius: 8,
+                    elevation: isSelected ? 8 : 0,
                   },
                 ]}
                 className={`
@@ -75,10 +84,10 @@ export default function CategorySelectScreen() {
                   }
                 `}
               >
-                <Text className="text-4xl mb-3">{category.icon}</Text>
+                <Text className="text-5xl mb-4">{category.icon}</Text>
                 <Text 
-                  className={`text-lg font-semibold ${
-                    isSelected ? "text-background" : "text-foreground"
+                  className={`text-base font-bold ${
+                    isSelected ? "text-white" : "text-foreground"
                   }`}
                 >
                   {category.name}
@@ -98,12 +107,17 @@ export default function CategorySelectScreen() {
               {
                 opacity: pressed ? 0.9 : 1,
                 transform: [{ scale: pressed ? 0.97 : 1 }],
+                shadowColor: "#FF6B35",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.4,
+                shadowRadius: 12,
+                elevation: 8,
               },
             ]}
             className="bg-primary py-4 rounded-full items-center"
           >
-            <Text className="text-background text-lg font-semibold">
-              下一步：选择国家
+            <Text className="text-white text-lg font-bold">
+              下一步：选择国家 →
             </Text>
           </Pressable>
         </View>

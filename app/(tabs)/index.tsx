@@ -121,39 +121,47 @@ export default function HomeScreen() {
       />
       <View className="flex-1">
         {/* 标题 */}
-        <View className="px-6 pt-4 pb-2">
-          <View className="flex-row items-center justify-between mb-1">
-            <Text className="text-3xl font-bold text-foreground">环球电台</Text>
+        <View className="px-6 pt-6 pb-4">
+          <View className="flex-row items-center justify-between mb-2">
+            <View>
+              <Text className="text-4xl font-bold text-foreground">Sunset Radio</Text>
+              <Text className="text-sm text-muted mt-1">🌍 倾听来自世界各地的声音</Text>
+            </View>
             <Pressable
               onPress={() => router.push("/category-select")}
-              style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
-              className="bg-primary px-4 py-2 rounded-full"
+              style={({ pressed }) => [{ 
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }]
+              }]}
+              className="bg-primary px-5 py-2.5 rounded-full shadow-lg"
             >
-              <Text className="text-background text-sm font-semibold">🎯 分类</Text>
+              <Text className="text-white text-sm font-bold">🎯 分类</Text>
             </Pressable>
           </View>
-          <View className="flex-row items-center gap-2">
-            <Text className="text-sm text-muted">发现全球30000+电台</Text>
-            {selectedCategory && (
-              <View className="bg-primary px-2 py-1 rounded">
-                <Text className="text-background text-xs font-medium">{selectedCategory}</Text>
-              </View>
-            )}
-            {params.countryName && (
-              <View className="bg-surface px-2 py-1 rounded border border-border">
-                <Text className="text-foreground text-xs font-medium">{params.countryName}</Text>
-              </View>
-            )}
-          </View>
+          {(selectedCategory || params.countryName) && (
+            <View className="flex-row items-center gap-2 mt-2">
+              {selectedCategory && (
+                <View className="bg-primary/20 border border-primary px-3 py-1.5 rounded-full">
+                  <Text className="text-primary text-xs font-semibold">{selectedCategory}</Text>
+                </View>
+              )}
+              {params.countryName && (
+                <View className="bg-surface px-3 py-1.5 rounded-full border border-border">
+                  <Text className="text-foreground text-xs font-semibold">{params.countryName}</Text>
+                </View>
+              )}
+            </View>
+          )}
         </View>
 
         {/* 搜索栏 */}
-        <View className="px-6 pb-3">
-          <View className="flex-row items-center bg-surface rounded-xl px-4">
+        <View className="px-6 pb-4">
+          <View className="flex-row items-center bg-surface rounded-2xl px-5 border border-border">
+            <Text style={{ fontSize: 18, marginRight: 8 }}>🔍</Text>
             <TextInput
-              className="flex-1 text-foreground py-3"
+              className="flex-1 text-foreground py-3.5"
               placeholder="搜索电台名称..."
-              placeholderTextColor="#9BA1A6"
+              placeholderTextColor="#B8B8D1"
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
@@ -200,15 +208,22 @@ export default function HomeScreen() {
                   setSearchQuery("");
                 }}
                 style={({ pressed }) => ({
-                  marginRight: 8,
-                  backgroundColor: selectedCountry === item.code ? "#0a7ea4" : "#1e2022",
-                  paddingHorizontal: 16,
-                  paddingVertical: 8,
-                  borderRadius: 20,
-                  opacity: pressed ? 0.6 : (selectedCountry === item.code ? 1 : 0.8),
+                  marginRight: 10,
+                  backgroundColor: selectedCountry === item.code ? "#FF6B35" : "#16213e",
+                  paddingHorizontal: 18,
+                  paddingVertical: 10,
+                  borderRadius: 24,
+                  borderWidth: 1,
+                  borderColor: selectedCountry === item.code ? "#FF6B35" : "rgba(255, 255, 255, 0.1)",
+                  opacity: pressed ? 0.7 : 1,
+                  transform: [{ scale: pressed ? 0.95 : 1 }],
                 })}
               >
-                <Text style={{ color: "white", fontSize: 14 }}>
+                <Text style={{ 
+                  color: "white", 
+                  fontSize: 14,
+                  fontWeight: selectedCountry === item.code ? "600" : "400"
+                }}>
                   {item.flag} {item.name}
                 </Text>
               </Pressable>
@@ -219,7 +234,7 @@ export default function HomeScreen() {
         {/* 电台列表 */}
         {loading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="#0a7ea4" />
+            <ActivityIndicator size="large" color="#FF6B35" />
             <Text className="text-muted mt-4">加载中...</Text>
           </View>
         ) : filteredStations.length === 0 ? (

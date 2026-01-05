@@ -104,7 +104,7 @@ export default function PlayerScreen() {
     return (
       <ScreenContainer>
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#0a7ea4" />
+          <ActivityIndicator size="large" color="#FF6B35" />
           <Text className="text-muted mt-4">加载中...</Text>
         </View>
       </ScreenContainer>
@@ -116,70 +116,95 @@ export default function PlayerScreen() {
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View className="flex-1 p-6">
           {/* 返回按钮和收藏按钮 */}
-          <View className="flex-row items-center justify-between mb-6">
+          <View className="flex-row items-center justify-between mb-8">
             <Pressable
               onPress={handleBack}
-              style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+              style={({ pressed }) => [{ 
+                opacity: pressed ? 0.7 : 1,
+                transform: [{ scale: pressed ? 0.95 : 1 }]
+              }]}
+              className="bg-surface px-4 py-2 rounded-full border border-border"
             >
               <View className="flex-row items-center">
-                <Text className="text-2xl mr-2">←</Text>
-                <Text className="text-foreground text-lg">返回</Text>
+                <Text className="text-xl mr-2">←</Text>
+                <Text className="text-foreground text-base font-semibold">返回</Text>
               </View>
             </Pressable>
             
             <Pressable
               onPress={handleToggleFavorite}
-              style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}
+              style={({ pressed }) => [{ 
+                opacity: pressed ? 0.7 : 1,
+                transform: [{ scale: pressed ? 0.9 : 1 }]
+              }]}
             >
-              <Text className="text-3xl">{isFav ? "❤️" : "🤍"}</Text>
+              <Text className="text-4xl">{isFav ? "❤️" : "🤍"}</Text>
             </Pressable>
           </View>
 
           {/* 电台信息 */}
-          <View className="items-center mb-8">
-            <View className="w-32 h-32 bg-surface rounded-full items-center justify-center mb-4 border-2 border-primary">
-              <Text className="text-6xl">📻</Text>
+          <View className="items-center mb-10">
+            <View className="w-40 h-40 bg-gradient-to-br from-primary to-secondary rounded-3xl items-center justify-center mb-6 shadow-2xl" style={{
+              shadowColor: "#FF6B35",
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.4,
+              shadowRadius: 16,
+              elevation: 12,
+            }}>
+              <Text className="text-7xl">🌅</Text>
             </View>
             
-            <Text className="text-2xl font-bold text-foreground text-center mb-2">
+            <Text className="text-3xl font-bold text-foreground text-center mb-3 px-4">
               {station.name}
             </Text>
             
             <View className="flex-row items-center gap-2">
-              <Text className="text-muted">🌍 {station.country || "未知"}</Text>
+              <View className="bg-primary/10 px-3 py-1.5 rounded-full">
+                <Text className="text-sm font-semibold text-primary">🌍 {station.country || "未知"}</Text>
+              </View>
               {station.language && (
-                <>
-                  <Text className="text-muted">|</Text>
-                  <Text className="text-muted">{station.language}</Text>
-                </>
+                <View className="bg-surface px-3 py-1.5 rounded-full border border-border">
+                  <Text className="text-sm font-medium text-muted">{station.language}</Text>
+                </View>
               )}
             </View>
           </View>
 
           {/* 播放控制 */}
-          <View className="items-center mb-8">
+          <View className="items-center mb-10">
             <Pressable
               onPress={handlePlayPause}
               style={({ pressed }) => [
                 {
-                  transform: [{ scale: pressed ? 0.95 : 1 }],
-                  opacity: pressed ? 0.9 : 1,
+                  transform: [{ scale: pressed ? 0.92 : 1 }],
+                  opacity: pressed ? 0.85 : 1,
+                  shadowColor: "#FF6B35",
+                  shadowOffset: { width: 0, height: 8 },
+                  shadowOpacity: audioPlayer.isPlaying ? 0.6 : 0.3,
+                  shadowRadius: 20,
+                  elevation: 12,
                 },
               ]}
             >
-              <View className="w-24 h-24 bg-primary rounded-full items-center justify-center">
+              <View className="w-28 h-28 rounded-full items-center justify-center" style={{
+                backgroundColor: "#FF6B35",
+              }}>
                 <Text className="text-5xl">
                   {audioPlayer.isPlaying ? "⏸" : "▶️"}
                 </Text>
               </View>
             </Pressable>
             
-            <Text className="text-muted mt-4">
-              {audioPlayer.isLoading ? "加载中..." : audioPlayer.isPlaying ? "正在播放..." : "点击播放"}
+            <Text className="text-base font-medium mt-5" style={{
+              color: audioPlayer.isPlaying ? "#FF6B35" : "#B8B8D1"
+            }}>
+              {audioPlayer.isLoading ? "🔄 加载中..." : audioPlayer.isPlaying ? "🎵 正在播放" : "🎶 点击播放"}
             </Text>
             
             {audioPlayer.error && (
-              <Text className="text-error mt-2">{audioPlayer.error}</Text>
+              <View className="bg-error/10 px-4 py-2 rounded-full mt-3">
+                <Text className="text-error text-sm">⚠️ {audioPlayer.error}</Text>
+              </View>
             )}
           </View>
 
