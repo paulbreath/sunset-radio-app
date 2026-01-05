@@ -16,7 +16,7 @@ import {
   getFavoriteCategory 
 } from "@/lib/favorites-with-category";
 import { CategorySelector } from "@/components/category-selector";
-import { useRealtimeASR } from "@/hooks/use-realtime-asr";
+import { useWebSocketSubtitle } from "@/hooks/use-websocket-subtitle";
 import { SubtitleDisplay } from "@/components/subtitle-display";
 
 export default function PlayerScreen() {
@@ -29,11 +29,12 @@ export default function PlayerScreen() {
   // 音频播放器（增强版，支持更多流媒体格式）
   const audioPlayer = useEnhancedAudioPlayer(station);
   
-  // 实时字幕（使用真实ASR）
-  const subtitle = useRealtimeASR(
-    audioPlayer.isPlaying,
-    station?.language
-  );
+  // 实时字幕（使用WebSocket）
+  const subtitle = useWebSocketSubtitle({
+    streamUrl: station?.url_resolved || station?.url || "",
+    sourceLang: station?.language || "en",
+    enabled: audioPlayer.isPlaying,
+  });
 
   useEffect(() => {
     if (params.stationData && typeof params.stationData === "string") {
@@ -228,9 +229,21 @@ export default function PlayerScreen() {
           {/* 实时字幕 */}
           <View className="mb-6" style={{ height: 300 }}>
             <SubtitleDisplay
-              current={subtitle.current}
-              history={subtitle.history}
-              isLoading={subtitle.isLoading}
+              current={subtitle.currentSubtitle ? {
+                id: subtitle.currentSubtitle.timestamp.toString(),
+                original: subtitle.currentSubtitle.original,
+                translation: subtitle.currentSubtitle.translated,
+                timestamp: subtitle.currentSubtitle.timestamp,
+                language: station?.language || "en",
+              } : null}
+              history={subtitle.subtitles.map(s => ({
+                id: s.timestamp.toString(),
+                original: s.original,
+                translation: s.translated,
+                timestamp: s.timestamp,
+                language: station?.language || "en",
+              }))}
+              isLoading={!subtitle.isConnected && audioPlayer.isPlaying}
             />
           </View>
 

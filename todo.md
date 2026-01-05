@@ -248,11 +248,18 @@
 - [x] 修复React无限循环错误（移除状态回调中的setState）
 - [ ] 测试BBC播放是否正常
 
-## 修改架构：后端录制电台流+WebSocket实时字幕
+## 实现完整方案：后端录制+ASR+WebSocket字幕
 
-- [ ] 实现后端电台流录制功能（使用ffmpeg或pydub）
-- [ ] 实现后端ASR识别和翻译（每3秒一段）
-- [ ] 实现WebSocket服务端（推送实时字幕）
-- [ ] 前端集成WebSocket客户端（接收字幕）
-- [ ] 移除前端麦克风录音功能
-- [ ] 测试完整流程（播放→后端录制→ASR→翻译→字幕推送）
+### 后端实现
+- [x] 安装ffmpeg和pydub依赖
+- [x] 实现电台流录制服务（每3秒一段）
+- [x] 实现ASR识别（OpenAI Whisper API）
+- [x] 实现翻译（DeepSeek API）
+- [x] 实现WebSocket服务端（推送实时字幕）
+- [x] 启动WebSocket服务（端口7840）
+
+### 前端实现
+- [x] 实现WebSocket客户端（use-websocket-subtitle Hook）
+- [x] 移除麦克风录音功能（替换为WebSocket）
+- [x] 更新字幕显示组件（适配WebSocket数据格式）
+- [ ] 测试完整流程（播放电台→后端录制→ASR→翻译→字幕显示）
