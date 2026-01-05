@@ -10,6 +10,8 @@ import * as Haptics from "expo-haptics";
 import type { RadioStation } from "@/types/radio";
 import { useBufferedAudioPlayer } from "@/hooks/use-buffered-audio-player";
 import { toggleFavorite, isFavorite } from "@/lib/favorites";
+import { useRealtimeSubtitle } from "@/hooks/use-realtime-subtitle";
+import { SubtitleDisplay } from "@/components/subtitle-display";
 
 export default function PlayerScreen() {
   const router = useRouter();
@@ -19,6 +21,12 @@ export default function PlayerScreen() {
   
   // 音频播放器（带缓冲和欢迎语）
   const audioPlayer = useBufferedAudioPlayer(station);
+  
+  // 实时字幕
+  const subtitle = useRealtimeSubtitle(
+    audioPlayer.isPlaying,
+    station?.language
+  );
 
   useEffect(() => {
     if (params.stationData && typeof params.stationData === "string") {
@@ -142,35 +150,13 @@ export default function PlayerScreen() {
             )}
           </View>
 
-          {/* 实时转录区域 */}
-          <View className="bg-surface rounded-2xl p-4 border border-border mb-6">
-            <Text className="text-lg font-semibold text-foreground mb-3">
-              实时转录
-            </Text>
-            
-            {audioPlayer.isPlaying ? (
-              <View className="gap-4">
-                <View>
-                  <Text className="text-xs text-muted mb-1">原文</Text>
-                  <Text className="text-foreground">
-                    等待音频流...
-                  </Text>
-                </View>
-                
-                <View className="h-px bg-border" />
-                
-                <View>
-                  <Text className="text-xs text-muted mb-1">译文</Text>
-                  <Text className="text-foreground">
-                    等待翻译...
-                  </Text>
-                </View>
-              </View>
-            ) : (
-              <Text className="text-muted text-center py-4">
-                开始播放后将显示实时转录和翻译
-              </Text>
-            )}
+          {/* 实时字幕 */}
+          <View className="mb-6" style={{ height: 300 }}>
+            <SubtitleDisplay
+              current={subtitle.current}
+              history={subtitle.history}
+              isLoading={subtitle.isLoading}
+            />
           </View>
 
           {/* 电台详情 */}

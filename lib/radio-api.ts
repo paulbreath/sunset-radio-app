@@ -6,13 +6,36 @@
 import type { RadioStation, SearchFilters } from "@/types/radio";
 
 const API_BASE_URL = "https://de1.api.radio-browser.info/json";
+const REQUEST_TIMEOUT = 15000; // 15秒超时
+
+/**
+ * 带超时的fetch
+ */
+async function fetchWithTimeout(url: string, timeout = REQUEST_TIMEOUT) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+  
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'GlobalRadioApp/1.0',
+      },
+    });
+    clearTimeout(timeoutId);
+    return response;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
+  }
+}
 
 /**
  * 获取热门电台
  */
 export async function getPopularStations(limit: number = 20): Promise<RadioStation[]> {
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_BASE_URL}/stations/topvote/${limit}`
     );
     
@@ -58,7 +81,7 @@ export async function searchStations(
     params.append("order", "votes");
     params.append("reverse", "true");
     
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${API_BASE_URL}/stations/search?${params.toString()}`
     );
     
